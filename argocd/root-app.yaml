@@ -1,0 +1,38 @@
+# Root Application (pattern "app-of-apps")
+# ------------------------------------------------------------------
+# Point d'entrée unique d'ArgoCD : cette Application ne déploie aucun
+# pod métier, elle déclare seulement que le répertoire argocd/apps/ du
+# dépôt Git est la source de vérité. ArgoCD en déduit automatiquement
+# une Application par fichier YAML présent dans ce répertoire.
+# Déployer le projet = appliquer CE SEUL fichier :
+#   kubectl apply -n argocd -f argocd/root-app.yaml
+# ------------------------------------------------------------------
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: smartcampus-root
+  namespace: argocd
+  # Finalizer : à la suppression de l'Application, ArgoCD supprime aussi
+  # les Applications enfants (donc, avec prune, toutes les ressources).
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Ons-Chtioui/Smartcampus-Devops.git
+    targetRevision: main
+    # Répertoire contenant un fichier YAML par Application enfant
+    path: argocd/apps
+    directory:
+      recurse: false
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    # Synchronisation automatique : le cluster converge vers Git sans
+    # intervention manuelle (exigence TP5 "dépôt Git source de vérité").
+    automated:
+      prune: true      # un fichier supprimé dans Git => ressource supprimée
+      selfHeal: true   # une modification manuelle via kubectl est annulée
+    syncOptions:
+      - CreateNamespace=true

@@ -1,0 +1,38 @@
+# Application "gateway-service" — sync-wave 4 (passerelle après les services)
+# La gateway route vers les services via Eureka : elle démarre en dernier
+# parmi les composants Spring, une fois les services enregistrés.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: gateway-service
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: smartcampus
+    argocd.argoproj.io/sync-wave: "4"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Ons-Chtioui/Smartcampus-Devops.git
+    targetRevision: main
+    path: helm/spring-service
+    helm:
+      releaseName: gateway-service
+      valueFiles:
+        - helm/spring-service/values/gateway-service.yaml
+      # Sur EKS, surcharger l'image ECR (décommenter et compléter) :
+      # parameters:
+      #   - name: image.repository
+      #     value: <ACCOUNT_ID>.dkr.ecr.us-east-1.amazonaws.com/smartcampus/gateway-service
+      #   - name: image.tag
+      #     value: <BUILD-NUMBER>-<SHORT_SHA>
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: smartcampus
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

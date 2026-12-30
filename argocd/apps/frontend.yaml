@@ -1,0 +1,39 @@
+# Application "frontend" — sync-wave 5 (front en dernier)
+# Chart helm/frontend : Service LoadBalancer par défaut.
+# Pour tester l'option Ingress ALB, passer le paramètre exposure.mode :
+#   parameters:
+#     - name: exposure.mode
+#       value: ingress
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: frontend
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: smartcampus
+    argocd.argoproj.io/sync-wave: "5"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Ons-Chtioui/Smartcampus-Devops.git
+    targetRevision: main
+    path: helm/frontend
+    helm:
+      releaseName: frontend
+      # Sur EKS, surcharger l'image ECR (décommenter et compléter) :
+      # parameters:
+      #   - name: image.repository
+      #     value: <ACCOUNT_ID>.dkr.ecr.us-east-1.amazonaws.com/smartcampus/frontend
+      #   - name: image.tag
+      #     value: <BUILD-NUMBER>-<SHORT_SHA>
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: smartcampus
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

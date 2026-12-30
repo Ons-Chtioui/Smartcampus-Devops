@@ -1,0 +1,38 @@
+# Application "discovery-service" — sync-wave 2 (Eureka avant les services)
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: discovery-service
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: smartcampus
+    argocd.argoproj.io/sync-wave: "2"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Ons-Chtioui/Smartcampus-Devops.git
+    targetRevision: main
+    path: helm/spring-service
+    helm:
+      # La release porte le nom du service : Deployment/Service
+      # s'appellent discovery-service, comme dans k8s/.
+      releaseName: discovery-service
+      valueFiles:
+        - helm/spring-service/values/discovery-service.yaml
+      # Sur EKS, surcharger l'image ECR (décommenter et compléter) :
+      # parameters:
+      #   - name: image.repository
+      #     value: <ACCOUNT_ID>.dkr.ecr.us-east-1.amazonaws.com/smartcampus/discovery-service
+      #   - name: image.tag
+      #     value: <BUILD-NUMBER>-<SHORT_SHA>
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: smartcampus
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

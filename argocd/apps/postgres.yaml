@@ -1,0 +1,41 @@
+# Application "postgres" — sync-wave 1 (base de données avant les services)
+# ------------------------------------------------------------------
+# Chart helm/postgres : StatefulSet + ConfigMap init.sql (3 bases)
+# + Service headless. storageClass gp3 (EBS) sur EKS ; en local (Docker
+# Desktop, tests helm CLI) la valeur par défaut "" du chart est utilisée.
+# ------------------------------------------------------------------
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: postgres
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: smartcampus
+    argocd.argoproj.io/sync-wave: "1"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Ons-Chtioui/Smartcampus-Devops.git
+    targetRevision: main
+    path: helm/postgres
+    helm:
+      # Nom de release Helm : le chart nomme les ressources d'après
+      # la release, on obtient donc postgres/postgres-init comme dans k8s/.
+      releaseName: postgres
+      parameters:
+        - name: persistence.storageClass
+          value: gp3
+        # Plan B documented (emptyDir, données perdues) :
+        # - name: persistence.enabled
+        #   value: "false"
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: smartcampus
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

@@ -1,0 +1,39 @@
+# Application "smartcampus-config" — sync-wave 0
+# ------------------------------------------------------------------
+# Applique depuis k8s/ uniquement :
+#   - 00-namespace.yaml  (namespace smartcampus)
+#   - 01-configmap.yaml (smartcampus-config : DB_HOST, DB_PORT, DB_USER,
+#                        EUREKA_URL, EUREKA_PREFER_IP, CORS_ALLOWED_ORIGINS,
+#                        GATEWAY_URL)
+# Les manifestes des services ne SONT PAS inclus ici (ils sont gérés par
+# les charts Helm des autres Applications) : le filtre "include" limite
+# volontairement ce que ArgoCD lit dans le répertoire.
+# Le Secret smartcampus-secrets reste créé à la main (jamais dans Git).
+# ------------------------------------------------------------------
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: smartcampus-config
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: smartcampus
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Ons-Chtioui/Smartcampus-Devops.git
+    targetRevision: main
+    path: k8s
+    directory:
+      recurse: false
+      # Seuls ces deux fichiers sont pris en compte
+      include: '{00-namespace.yaml,01-configmap.yaml}'
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: smartcampus
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
