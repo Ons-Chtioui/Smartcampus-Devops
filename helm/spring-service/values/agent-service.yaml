@@ -24,3 +24,8 @@ extraEnvFromSecrets:
   - name: GEMINI_API_KEY
     secretName: smartcampus-secrets
     secretKey: GEMINI_API_KEY
+
+# ServiceMonitor Prometheus (phase 5) : scrape /actuator/prometheus
+serviceMonitor:
+  enabled: true
+  namespace: monitoring

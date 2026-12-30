@@ -1,0 +1,101 @@
+# ------------------------------------------------------------------
+# Dashboard JVM Smart Campus (Grafana)
+# ConfigMap détectée par le sidecar Grafana (label grafana_dashboard=1).
+# Métriques exposées par /actuator/prometheus (Micrometer) :
+#   jvm_memory_used_bytes / jvm_memory_max_bytes (heap),
+#   process_cpu_usage, jvm_gc_pause_seconds_count, jvm_threads_live_threads.
+# Les séries sont agrégées par le tag application (management.metrics.tags.application)
+# — repli par job documenté dans monitoring/README.md.
+# Appliquer dans le namespace monitoring :
+#   kubectl apply -f monitoring/dashboards/ -n monitoring
+# ------------------------------------------------------------------
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: smartcampus-jvm-dashboard
+  namespace: monitoring
+  labels:
+    grafana_dashboard: "1"
+data:
+  smartcampus-jvm.json: |
+    {
+      "title": "Smart Campus - JVM des microservices",
+      "uid": "smartcampus-jvm",
+      "schemaVersion": 39,
+      "time": { "from": "now-1h", "to": "now" },
+      "refresh": "30s",
+      "panels": [
+        {
+          "id": 1,
+          "title": "Mémoire heap utilisée (par service)",
+          "type": "timeseries",
+          "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+          "fieldConfig": {
+            "defaults": { "unit": "bytes" },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "expr": "sum by (application) (jvm_memory_used_bytes{area=\"heap\"})",
+              "legendFormat": "{{application}}"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "title": "Mémoire heap maximum (par service)",
+          "type": "timeseries",
+          "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+          "fieldConfig": {
+            "defaults": { "unit": "bytes" },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "expr": "sum by (application) (jvm_memory_max_bytes{area=\"heap\"})",
+              "legendFormat": "{{application}}"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "title": "CPU JVM (process_cpu_usage)",
+          "type": "timeseries",
+          "gridPos": { "x": 0, "y": 8, "w": 8, "h": 8 },
+          "fieldConfig": {
+            "defaults": { "unit": "percentunit", "max": 1 },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "expr": "process_cpu_usage",
+              "legendFormat": "{{application}}"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "title": "Pauses GC par seconde",
+          "type": "timeseries",
+          "gridPos": { "x": 8, "y": 8, "w": 8, "h": 8 },
+          "targets": [
+            {
+              "expr": "sum by (application) (rate(jvm_gc_pause_seconds_count[5m]))",
+              "legendFormat": "{{application}}"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "title": "Threads vivants",
+          "type": "timeseries",
+          "gridPos": { "x": 16, "y": 8, "w": 8, "h": 8 },
+          "targets": [
+            {
+              "expr": "jvm_threads_live_threads",
+              "legendFormat": "{{application}}"
+            }
+          ]
+        }
+      ]
+    }

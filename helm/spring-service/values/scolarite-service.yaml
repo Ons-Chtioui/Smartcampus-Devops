@@ -25,3 +25,8 @@ extraEnvFromSecrets:
   - name: JWT_SECRET
     secretName: smartcampus-secrets
     secretKey: JWT_SECRET
+
+# ServiceMonitor Prometheus (phase 5) : scrape /actuator/prometheus
+serviceMonitor:
+  enabled: true
+  namespace: monitoring

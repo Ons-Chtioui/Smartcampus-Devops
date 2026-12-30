@@ -1,0 +1,101 @@
+# ------------------------------------------------------------------
+# monitoring/values.yaml — surcharges du chart kube-prometheus-stack
+#
+# Chart visé (vérifié le 2026-12-30) : kube-prometheus-stack 96.13.1
+#   source : https://github.com/prometheus-community/helm-charts
+#           (charts/kube-prometheus-stack/Chart.yaml — version: 96.13.1,
+#            appVersion v0.96.0, kubeVersion >= 1.25 : compatible EKS 1.37)
+#
+# Installation (à lancer soi-même, voir monitoring/README.md) :
+#   helm upgrade --install kube-prometheus-stack prometheus-community/kube-prometheus-stack \
+#     --version 96.13.1 -n monitoring --create-namespace \
+#     -f monitoring/values.yaml --set grafana.adminPassword=...
+#
+# Choix de dimensionnement (crédit limité du laboratoire) :
+#   - rétention Prometheus courte (2 jours, 2 Go) ;
+#   - aucune persistance disque (emptyDir) : les métriques sont
+#     acceptables à perdre, EBS économisé ;
+#   - Alertmanager désactivé (alerting = compteur du labo, phase 6) ;
+#   - règles par défaut désactivées (moins de mémoire, moins de bruit) ;
+#   - Grafana en ClusterIP : accès uniquement par port-forward,
+#     aucune exposition publique supplémentaire ;
+#   - ressources modestes partout (voir ci-dessous).
+# ------------------------------------------------------------------
+
+# Alerting désactivé : l'alerte budgétaire est gérée hors cluster
+# (scripts/aws-budget.sh + compteur de crédit du laboratoire).
+alertmanager:
+  enabled: false
+
+# Règles/dashboards Kubernetes embarquées par le chart désactivées :
+# on ne garde que nos deux dashboards applicatifs (monitoring/dashboards/).
+defaultRules:
+  create: false
+
+grafana:
+  enabled: true
+  # Aucun mot de passe dans Git : fourni à l'installation par --set.
+  adminPassword: ""
+  service:
+    type: ClusterIP        # accès par port-forward uniquement
+  persistence:
+    enabled: false          # emptyDir : dashboards rechargés par ConfigMap
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+  sidecar:
+    dashboards:
+      enabled: true         # charge les ConfigMap portant le label grafana_dashboard=1
+      label: grafana_dashboard
+      labelValue: "1"
+
+prometheus:
+  enabled: true
+  prometheusSpec:
+    # Rétention courte : économie mémoire/disque
+    retention: 2d
+    retentionSize: 2GB
+    # Découverte des ServiceMonitors :
+    #  - ne pas se limiter à ceux créés par Helm (les nôtres viennent
+    #    des charts applicatifs) ;
+    #  - accepter les ServiceMonitors de tous les namespaces (les nôtres
+    #    ciblent les Services du namespace smartcampus).
+    serviceMonitorSelectorNilUsesHelmValues: false
+    serviceMonitorNamespaceSelector: {}
+    serviceMonitorSelector: {}
+    # Aucun storageSpec => emptyDir : pas de PVC EBS pour les métriques.
+    resources:
+      requests:
+        cpu: 200m
+        memory: 512Mi
+      limits:
+        cpu: 500m
+        memory: 1Gi
+
+prometheusOperator:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+  admissionWebhooks:
+    enabled: false          # moins de pods, coût mémoire réduit
+
+kubeStateMetrics:
+  enabled: true             # métriques d'état minimales des objets
+  resources:
+    requests:
+      cpu: 20m
+      memory: 64Mi
+    limits:
+      cpu: 100m
+      memory: 128Mi
+
+nodeExporter:
+  enabled: true              # charge CPU/mémoire des nœuds, utile au rapport
