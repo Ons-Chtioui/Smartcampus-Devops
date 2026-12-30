@@ -1,0 +1,32 @@
+# ------------------------------------------------------------------
+# eks/storageclass-gp3.yaml — StorageClass EBS gp3 par défaut
+#
+# À appliquer SOI-MÊME après la création du cluster :
+#   kubectl apply -f eks/storageclass-gp3.yaml
+#
+# Le chart helm/postgres référence storageClass gp3 (surcharge posée
+# dans argocd/apps/postgres.yaml) : ce PVC utilise donc un volume EBS
+# gp3 (2 Gio ≈ 0,16 $/mois, source :
+# https://docs.aws.amazon.com/emr/latest/ManagementGuide/emr-plan-storage-compare-volume-types.html).
+#
+# Prérequis : addon aws-ebs-csi-driver actif (déclaré dans eks/cluster.yaml,
+# exécuté avec le rôle des nœuds LabRole, sans IRSA).
+# ------------------------------------------------------------------
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: gp3
+  # gp3 devient la StorageClass par défaut du cluster : les PVC sans
+  # storageClassName explicite n'utilisent plus gp2 (plus cher à
+  # capacité égale : 0,10 $/Go-mois contre 0,08 $).
+  annotations:
+    storageclass.kubernetes.io/is-default-class: "true"
+provisioner: ebs.csi.aws.com
+parameters:
+  type: gp3
+  # 3 000 IOPS et 125 MiB/s inclus avec gp3, aucun surprovisionnement.
+  iops: "3000"
+  throughput: "125"
+  fsType: ext4
+volumeBindingMode: WaitForFirstConsumer
+allowVolumeExpansion: true

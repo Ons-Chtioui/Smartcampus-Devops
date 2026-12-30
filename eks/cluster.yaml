@@ -1,0 +1,69 @@
+# ------------------------------------------------------------------
+# eks/cluster.yaml — création du cluster EKS "smartcampus"
+#
+# À exécuter SOI-MÊME (jamais par l'agent) :
+#   sed -i "s/__ACCOUNT_ID__/<TON_ACCOUNT_ID>/g" eks/cluster.yaml   (ou scripts/set-account-id.sh, phase 6)
+#   eksctl create cluster -f eks/cluster.yaml
+#
+# Versions retenues (sources officielles, vérifiées le 2026-12-30) :
+#   - eksctl 0.195        : https://github.com/eksctl-io/eksctl
+#   - Kubernetes 1.37     : https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html
+#     (1.37 disponible sur EKS : https://aws.amazon.com/about-aws/whats-new/2026/10/amazon-eks-distro-kubernetes-version-1-37/)
+#
+# Contraintes Learner Lab respectées :
+#   - région us-east-1 seule ;
+#   - rôle IAM existant LabRole pour le cluster ET les nœuds
+#     (ARN avec __ACCOUNT_ID__ à remplacer) ;
+#   - pas d'OIDC, pas d'IRSA, pas de création de rôle ;
+#   - instances bornées à "large" (t3.large = 2 vCPU / 8 Gio),
+#     2 nœuds : voir eks/README.md pour la justification et le coût.
+# ------------------------------------------------------------------
+apiVersion: eksctl.io/v1alpha1
+kind: ClusterConfig
+
+metadata:
+  name: smartcampus
+  region: us-east-1
+  version: "1.37"
+
+# Pas de fournisseur OIDC : interdit dans le laboratoire (aucun rôle
+# supplémentaire ne peut être créé). Le rôle du cluster est LabRole.
+iam:
+  withOIDC: false
+  serviceRoleARN: arn:aws:iam::__ACCOUNT_ID__:role/LabRole
+
+# Addons gérés : versions par défaut de la version Kubernetes choisie.
+# aws-ebs-csi-driver est installé SANS serviceAccountRoleARN : sans IRSA,
+# le pod du driver utilise le rôle du nœud (LabRole) — plan B documenté
+# dans eks/README.md si le provisionnement des PVC échoue.
+addons:
+  - name: vpc-cni
+  - name: coredns
+  - name: kube-proxy
+  - name: aws-ebs-csi-driver
+
+# Un seul groupe de nœuds, taille maximale autorisée ("large").
+nodeGroups:
+  - name: smartcampus-workers
+    instanceType: t3.large          # 2 vCPU, 8 Gio — conforme à la limite "large"
+    desiredCapacity: 2              # dimensionnement justifié dans eks/README.md
+    minSize: 1
+    maxSize: 2
+    volumeSize: 20                  # disque racine des nœuds (Go)
+    ssh:
+      allow: false                  # aucun accès SSH : surface d'attack réduite
+    labels:
+      project: smartcampus
+    tags:
+      project: smartcampus
+      cleanup: session-end          # repère pour la vérification de fin de séance
+    iam:
+      # Rôle du nœud = LabRole (rôle existant, aucune création IAM).
+      instanceRoleARN: arn:aws:iam::__ACCOUNT_ID__:role/LabRole
+
+# Remarques :
+# - Pas de bloc vpc : eksctl crée et gère son propre VPC ; si le
+#   laboratoire refuse (droits CloudFormation/VPC), suivre le plan B
+#   de eks/README.md (création par la console avec LabRole).
+# - Tout ce qui coûte (cluster, nœuds, NLB, volumes, NAT du VPC eksctl)
+#   est détruit en fin de séance : docs/teardown.md et scripts/eks-teardown.sh.
