@@ -1,0 +1,10 @@
+PostgreSQL déployé : {{ .Release.Name }}
+Namespace         : {{ .Release.Namespace }}
+Image             : {{ .Values.image.repository }}:{{ .Values.image.tag }}
+Persistence       : {{ if .Values.persistence.enabled }}activée ({{ .Values.persistence.size }}){{ else }}DÉSACTIVÉE (emptyDir — données ephémères){{ end }}
+
+Connexion locale via port-forward :
+  kubectl port-forward -n {{ .Release.Namespace }} svc/{{ .Release.Name }} 5432:5432
+  psql -h localhost -U {{ .Values.postgresUser }}
+
+ATTENTION : PostgreSQL n'est jamais exposé hors du cluster (Service headless ClusterIP None).

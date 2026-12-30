@@ -1,0 +1,26 @@
+# Valeurs spécifiques à agent-service
+# Pas de base PostgreSQL  |  Secrets : JWT_SECRET, GEMINI_API_KEY
+# Ressources plus élevées : Spring AI + modèle Gemini (charge mémoire)
+image:
+  repository: smartcampus/agent-service
+  tag: "local"
+
+service:
+  port: 8084
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 512Mi
+  limits:
+    memory: 1Gi
+
+extraEnv: []
+
+extraEnvFromSecrets:
+  - name: JWT_SECRET
+    secretName: smartcampus-secrets
+    secretKey: JWT_SECRET
+  - name: GEMINI_API_KEY
+    secretName: smartcampus-secrets
+    secretKey: GEMINI_API_KEY

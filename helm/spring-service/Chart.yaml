@@ -1,0 +1,8 @@
+apiVersion: v2
+name: spring-service
+description: >
+  Chart commun aux 6 services Spring Boot de Smart Campus
+  (discovery, gateway, auth, scolarite, notes, agent).
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

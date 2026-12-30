@@ -1,0 +1,14 @@
+# ConfigMap contenant le script init.sql (3 bases)
+# Monté dans /docker-entrypoint-initdb.d par le StatefulSet
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "postgres.fullname" . }}-init
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "postgres.labels" . | nindent 4 }}
+data:
+  init.sql: |
+    CREATE DATABASE db_auth;
+    CREATE DATABASE db_scolarite;
+    CREATE DATABASE db_notes;

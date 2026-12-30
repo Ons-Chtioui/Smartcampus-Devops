@@ -1,0 +1,174 @@
+name: smartcampus
+
+# Paramètres communs : politique de redémarrage et réseau
+x-common: &common
+  restart: unless-stopped
+  networks:
+    - smartcampus-network
+
+# Healthcheck commun aux services Spring
+x-spring-healthcheck: &spring-healthcheck
+  interval: 10s
+  timeout: 5s
+  retries: 12
+  start_period: 60s
+
+services:
+
+  postgres:
+    <<: *common
+    image: postgres:16-alpine
+    container_name: postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD manquant dans le fichier .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "5433:5432"   # 5433 sur ton PC pour ne pas entrer en conflit avec un PostgreSQL local
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  discovery-service:
+    <<: *common
+    build: ./discovery-service
+    image: smartcampus/discovery-service:local
+    container_name: discovery-service
+    ports:
+      - "8761:8761"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8761/actuator/health/readiness || exit 1"]
+      <<: *spring-healthcheck
+
+  auth-service:
+    <<: *common
+    build: ./auth-service
+    image: smartcampus/auth-service:local
+    container_name: auth-service
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: db_auth
+      DB_USER: postgres
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET manquant dans le fichier .env}
+      EUREKA_URL: http://discovery-service:8761/eureka/
+      EUREKA_PREFER_IP: "true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      discovery-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8085/actuator/health/readiness || exit 1"]
+      <<: *spring-healthcheck
+
+  scolarite-service:
+    <<: *common
+    build: ./scolarite-service
+    image: smartcampus/scolarite-service:local
+    container_name: scolarite-service
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: db_scolarite
+      DB_USER: postgres
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      EUREKA_URL: http://discovery-service:8761/eureka/
+      EUREKA_PREFER_IP: "true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      discovery-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8081/actuator/health/readiness || exit 1"]
+      <<: *spring-healthcheck
+
+  notes-service:
+    <<: *common
+    build: ./notes-service
+    image: smartcampus/notes-service:local
+    container_name: notes-service
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: db_notes
+      DB_USER: postgres
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      EUREKA_URL: http://discovery-service:8761/eureka/
+      EUREKA_PREFER_IP: "true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      discovery-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8083/actuator/health/readiness || exit 1"]
+      <<: *spring-healthcheck
+
+  agent-service:
+    <<: *common
+    build: ./agent-service
+    image: smartcampus/agent-service:local
+    container_name: agent-service
+    environment:
+      JWT_SECRET: ${JWT_SECRET}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:?GEMINI_API_KEY manquant dans le fichier .env}
+      EUREKA_URL: http://discovery-service:8761/eureka/
+      EUREKA_PREFER_IP: "true"
+    depends_on:
+      discovery-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8084/actuator/health/readiness || exit 1"]
+      <<: *spring-healthcheck
+
+  gateway-service:
+    <<: *common
+    build: ./gateway-service
+    image: smartcampus/gateway-service:local
+    container_name: gateway-service
+    environment:
+      EUREKA_URL: http://discovery-service:8761/eureka/
+      EUREKA_PREFER_IP: "true"
+      CORS_ALLOWED_ORIGINS: http://localhost:3000
+    ports:
+      - "8887:8887"   # exposée pour les tests Postman ; le front passe par Nginx
+    depends_on:
+      discovery-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8887/actuator/health/readiness || exit 1"]
+      <<: *spring-healthcheck
+
+  frontend:
+    <<: *common
+    build: ./frontend
+    image: smartcampus/frontend:local
+    container_name: frontend
+    environment:
+      GATEWAY_URL: http://gateway-service:8887
+    ports:
+      - "3000:8080"
+    depends_on:
+      gateway-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8080/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  smartcampus-network:
+    driver: bridge
+
+volumes:
+  pgdata:

@@ -1,0 +1,27 @@
+# Valeurs spécifiques à notes-service
+# Base : db_notes  |  Secrets : DB_PASSWORD, JWT_SECRET
+image:
+  repository: smartcampus/notes-service
+  tag: "local"
+
+service:
+  port: 8083
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 384Mi
+  limits:
+    memory: 768Mi
+
+extraEnv:
+  - name: DB_NAME
+    value: db_notes
+
+extraEnvFromSecrets:
+  - name: DB_PASSWORD
+    secretName: smartcampus-secrets
+    secretKey: DB_PASSWORD
+  - name: JWT_SECRET
+    secretName: smartcampus-secrets
+    secretKey: JWT_SECRET

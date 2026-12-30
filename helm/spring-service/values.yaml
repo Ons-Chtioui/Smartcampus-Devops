@@ -1,0 +1,71 @@
+# Valeurs par défaut du chart spring-service.
+# Chaque service surcharge ce fichier via helm/spring-service/values/<service>.yaml
+
+# --- Image ---
+image:
+  repository: smartcampus/discovery-service  # surchargé par chaque service
+  tag: "local"
+  pullPolicy: IfNotPresent
+
+# --- Déploiement ---
+replicaCount: 1
+
+# --- Service Kubernetes (ClusterIP pour tous les Spring) ---
+service:
+  type: ClusterIP
+  port: 8761          # surchargé par chaque service
+
+# --- Variables spécifiques au service (s'ajoutent au ConfigMap) ---
+# Exemple : DB_NAME, secrets supplémentaires
+extraEnv: []
+# - name: DB_NAME
+#   value: db_auth
+extraEnvFromSecrets: []
+# - name: DB_PASSWORD
+#   secretName: smartcampus-secrets
+#   secretKey: DB_PASSWORD
+
+# --- ConfigMap et Secret globaux ---
+configMapName: smartcampus-config
+secretName: smartcampus-secrets
+
+# --- Sondes (identiques à k8s/ ; surchargées seulement si nécessaire) ---
+probes:
+  startup:
+    path: /actuator/health/liveness
+    periodSeconds: 10
+    failureThreshold: 30
+  readiness:
+    path: /actuator/health/readiness
+    periodSeconds: 10
+  liveness:
+    path: /actuator/health/liveness
+    periodSeconds: 15
+    failureThreshold: 3
+
+# --- Ressources (valeur la plus courante ; surchargée pour agent-service) ---
+resources:
+  requests:
+    cpu: 100m
+    memory: 384Mi
+  limits:
+    memory: 768Mi
+
+# --- Sécurité pod/conteneur (valeurs du dépôt k8s/) ---
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+
+# --- ServiceMonitor Prometheus (désactivé par défaut) ---
+serviceMonitor:
+  enabled: false
+  namespace: monitoring   # namespace où Prometheus est installé
+  interval: 30s
+  path: /actuator/prometheus

@@ -1,0 +1,36 @@
+# Valeurs du chart postgres
+
+# --- Image ---
+image:
+  repository: postgres
+  tag: "16-alpine"
+  pullPolicy: IfNotPresent
+
+# --- Utilisateur PostgreSQL (le mot de passe vient du Secret) ---
+postgresUser: postgres
+secretName: smartcampus-secrets
+secretKey: DB_PASSWORD
+
+# --- Stockage ---
+persistence:
+  # true  → volumeClaimTemplate gp3 (EBS sur EKS, hostPath sur Docker Desktop)
+  # false → emptyDir (plan B : données perdues au redémarrage du pod)
+  enabled: true
+  size: 2Gi
+  storageClass: ""   # vide = StorageClass par défaut du cluster ; mettre "gp3" sur EKS
+
+# --- Ressources (identiques à k8s/03-postgres.yaml) ---
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    memory: 512Mi
+
+# --- Sondes ---
+probes:
+  readiness:
+    periodSeconds: 5
+  liveness:
+    initialDelaySeconds: 30
+    periodSeconds: 10

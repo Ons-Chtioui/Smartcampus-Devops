@@ -1,0 +1,16 @@
+Frontend déployé : {{ .Release.Name }}
+Namespace       : {{ .Release.Namespace }}
+Image           : {{ .Values.image.repository }}:{{ .Values.image.tag }}
+Mode d'exposition : {{ .Values.exposure.mode }}
+
+{{- if eq .Values.exposure.mode "loadbalancer" }}
+Récupérer l'IP publique (après quelques minutes) :
+  kubectl get svc -n {{ .Release.Namespace }} {{ .Release.Name }} -o jsonpath='{.status.loadBalancer.ingress[0].hostname}'
+{{- else }}
+Récupérer l'URL de l'ALB :
+  kubectl get ingress -n {{ .Release.Namespace }} {{ .Release.Name }}
+{{- end }}
+
+Accès local via port-forward :
+  kubectl port-forward -n {{ .Release.Namespace }} svc/{{ .Release.Name }} 8080:{{ .Values.service.port }}
+  Puis ouvrir : http://localhost:8080

@@ -1,0 +1,25 @@
+# Secrets
+.env
+*.pem
+*.key
+*.tfvars
+*.tfstate*
+credentials*
+k8s/secret.yaml
+
+# Build
+target/
+dist/
+node_modules/
+
+# IDE et système
+.idea/
+*.iml
+.vscode/
+*.log
+.DS_Store
+Thumbs.db
+
+# Gradle (restes éventuels)
+.gradle/
+build/

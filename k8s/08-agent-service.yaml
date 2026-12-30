@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent-service
+  namespace: smartcampus
+  labels: { app: agent-service }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: agent-service }
+  template:
+    metadata:
+      labels: { app: agent-service }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001 }
+      containers:
+        - name: agent-service
+          image: smartcampus/agent-service:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - { name: http, containerPort: 8084 }
+          envFrom:
+            - configMapRef: { name: smartcampus-config }
+          env:
+            - name: JWT_SECRET
+              valueFrom: { secretKeyRef: { name: smartcampus-secrets, key: JWT_SECRET } }
+            - name: GEMINI_API_KEY
+              valueFrom: { secretKeyRef: { name: smartcampus-secrets, key: GEMINI_API_KEY } }
+          startupProbe:
+            httpGet: { path: /actuator/health/liveness, port: http }
+            periodSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: http }
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: http }
+            periodSeconds: 15
+            failureThreshold: 3
+          resources:
+            requests: { cpu: 100m, memory: 512Mi }
+            limits: { memory: 1Gi }
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: ["ALL"] } }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: agent-service
+  namespace: smartcampus
+spec:
+  selector: { app: agent-service }
+  ports:
+    - { name: http, port: 8084, targetPort: http }

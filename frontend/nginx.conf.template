@@ -1,0 +1,24 @@
+server {
+    listen 8080;
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # Les endpoints techniques ne sortent jamais du cluster
+    location ~ ^/[^/]+-service/actuator {
+        return 404;
+    }
+
+    # Appels d'API : transmis à la Gateway
+    location ~ ^/(auth-service|scolarite-service|notes-service|agent-service)/ {
+        proxy_pass ${GATEWAY_URL};
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 90s;
+    }
+
+    # Application React : toute autre adresse renvoie index.html
+    location / {
+        try_files $uri /index.html;
+    }
+}

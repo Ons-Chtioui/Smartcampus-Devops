@@ -1,0 +1,9 @@
+apiVersion: v2
+name: postgres
+description: >
+  StatefulSet PostgreSQL 16 pour Smart Campus.
+  Crée les 3 bases (db_auth, db_scolarite, db_notes) via init.sql.
+  Stockage EBS gp3 par défaut ; emptyDir si persistence.enabled: false (plan B).
+type: application
+version: 0.1.0
+appVersion: "16"

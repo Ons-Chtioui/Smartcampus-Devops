@@ -1,0 +1,16 @@
+name: jenkins
+
+services:
+  jenkins:
+    build: .
+    container_name: jenkins
+    user: root   # nécessaire pour utiliser le socket Docker de la machine (environnement local uniquement)
+    ports:
+      - "8088:8080"
+      - "50000:50000"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+
+volumes:
+  jenkins_home:

@@ -1,0 +1,60 @@
+# Valeurs du chart frontend
+
+# --- Image ---
+image:
+  repository: smartcampus/frontend
+  tag: "local"
+  pullPolicy: IfNotPresent
+
+# --- Déploiement ---
+replicaCount: 1
+
+# --- Port Nginx ---
+service:
+  port: 8080
+
+# --- Exposition publique ---
+# loadbalancer : Service de type LoadBalancer (AWS NLB par défaut sur EKS, sans annotation spéciale)
+# ingress      : Ingress classe alb (AWS Load Balancer Controller requis)
+exposure:
+  mode: loadbalancer   # valeurs possibles : loadbalancer | ingress
+
+# Options de l'Ingress ALB (utilisées uniquement si exposure.mode == ingress)
+ingress:
+  className: alb
+  annotations:
+    kubernetes.io/ingress.class: alb
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+
+# --- Variable de configuration (URL de la gateway) ---
+configMapName: smartcampus-config
+
+# --- Ressources (Nginx léger) ---
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 128Mi
+
+# --- Sécurité pod ---
+podSecurityContext:
+  runAsNonRoot: true
+  # Nginx de l'image smartcampus/frontend tourne avec l'uid configuré dans le Dockerfile
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+
+# --- Sondes (chemin racine /) ---
+probes:
+  readiness:
+    path: /
+    periodSeconds: 10
+  liveness:
+    path: /
+    initialDelaySeconds: 10
+    periodSeconds: 15
