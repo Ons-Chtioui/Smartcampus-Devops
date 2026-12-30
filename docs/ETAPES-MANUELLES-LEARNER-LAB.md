@@ -11,6 +11,7 @@
 2. Copier les 3 valeurs (access key, secret, session token) dans `~/.aws/credentials` (section [default]) et `region = us-east-1` dans `~/.aws/config`.
 3. `aws sts get-caller-identity` doit répondre.
 4. Mettre à jour dans Jenkins les credentials `aws-ecr` (clé et secret) et `aws-session-token`.
+5. Créer une seule fois le credential Jenkins `github-token` (username/password) : username = compte GitHub, password = personal access token avec droit `contents:write` sur le dépôt privé. L'étape GitOps du pipeline en a besoin pour pousser les tags d'images dans Git.
 
 ## C. Une seule fois
 1. `bash scripts/aws-setup-ecr.sh` (7 dépôts ECR).

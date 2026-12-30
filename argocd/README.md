@@ -43,8 +43,13 @@ kubectl apply -n argocd -f argocd/root-app.yaml
 
 - Le Secret `smartcampus-secrets` (DB_PASSWORD, JWT_SECRET, GEMINI_API_KEY)
   reste à créer à la main dans le namespace `smartcampus` — jamais dans Git.
-- Sur EKS, décommenter les blocs `parameters` des Applications pour pointer
-  `image.repository` / `image.tag` vers ECR (tags immuables).
+- Tags d'images : l'étape GitOps du Jenkinsfile met à jour
+  `image.repository` / `image.tag` dans `helm/spring-service/values/<service>.yaml`
+  et `helm/frontend/values.yaml`, puis pousse le commit ; ArgoCD déploie
+  automatiquement la nouvelle version. Les blocs `parameters` commentés dans
+  les Applications restent un repli manuel en cas de besoin.
+- Les référentiels `imagePullPolicy: IfNotPresent` des charts conviennent aux
+  tags immuables `<build>-<sha7>` produits par la CI.
 
 ## Changer les réplicas par commit Git (TP5)
 

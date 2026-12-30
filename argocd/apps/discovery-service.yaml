@@ -21,7 +21,9 @@ spec:
       releaseName: discovery-service
       valueFiles:
         - helm/spring-service/values/discovery-service.yaml
-      # Sur EKS, surcharger l'image ECR (décommenter et compléter) :
+      # Image ECR : repository et tag sont mis à jour automatiquement par
+      # l'étape GitOps du Jenkinsfile (helm/spring-service/values/<service>.yaml).
+      # Le bloc parameters ci-dessous reste un repli manuel :
       # parameters:
       #   - name: image.repository
       #     value: <ACCOUNT_ID>.dkr.ecr.us-east-1.amazonaws.com/smartcampus/discovery-service

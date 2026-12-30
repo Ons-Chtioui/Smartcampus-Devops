@@ -42,6 +42,8 @@ pipeline {
                description: 'Sévérités qui font échouer le pipeline')
         booleanParam(name: 'USE_SESSION_TOKEN', defaultValue: true,
                      description: 'AWS Academy / Learner Lab : utiliser aussi le credential aws-session-token')
+        booleanParam(name: 'GITOPS', defaultValue: true,
+                     description: 'Après le push ECR, mettre à jour les tags dans Git pour le déploiement ArgoCD')
     }
 
     triggers { pollSCM('H/5 * * * *') }
@@ -128,6 +130,42 @@ pipeline {
                         echo "${TO_BUILD}"  > services-built.txt
                     '''
                     archiveArtifacts artifacts: 'image-tag.txt,services-built.txt'
+                }
+            }
+        }
+
+        // ----------------------------------------------------------------
+        // Étape GitOps (phase 3) : le pipeline pousse dans Git le tag des
+        // images qu'il vient de publier sur ECR. ArgoCD, en auto-sync,
+        // déploie alors la nouvelle version : Git reste l'unique source
+        // de vérité, aucun kubectl dans la CI.
+        // Prérequis : credential Jenkins 'github-token' (username = compte
+        // GitHub, password = personal access token avec droit contents:write).
+        // ----------------------------------------------------------------
+        stage('GitOps : tag des images dans Git') {
+            when {
+                allOf {
+                    expression { env.TO_BUILD?.trim() }
+                    expression { params.GITOPS }
+                }
+            }
+            steps {
+                script {
+                    withCredentials([usernamePassword(credentialsId: 'github-token',
+                                                      usernameVariable: 'GIT_USER',
+                                                      passwordVariable: 'GIT_TOKEN')]) {
+                        withAws {
+                            sh '''
+                                set -e
+                                export SERVICES="${TO_BUILD}"
+                                export IMAGE_TAG="${IMAGE_TAG}"
+                                export GIT_REMOTE="https://github.com/Ons-Chtioui/Smartcampus-Devops.git"
+                                export REGISTRY="$(aws sts get-caller-identity \
+                                    --query Account --output text).dkr.ecr.${AWS_REGION}.amazonaws.com"
+                                bash scripts/gitops-update-tag.sh
+                            '''
+                        }
+                    }
                 }
             }
         }
