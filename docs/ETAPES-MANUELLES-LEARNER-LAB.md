@@ -1,7 +1,7 @@
 # Ce que je fais moi-même (Learner Lab)
 
-## A. Avant d'ouvrir Kiro
-1. Appliquer les modifications manuelles de l'étape 1 : Actuator et Prometheus dans les 6 pom.xml, ligne `/actuator/health/**` dans les 4 SecurityConfig, CorsConfig de la Gateway (dossier a-adapter-a-la-main/).
+## A. Avant de commencer
+1. Vérifier que le code source poussé est complet : Actuator et Prometheus dans les 6 pom.xml, ligne `/actuator/health/**` dans les 4 SecurityConfig, et le CorsConfig de la Gateway (désormais intégré dans gateway-service/src/main/java/com/poly/gatewayservice/).
 2. Déplacer mon vrai `.env` hors du dossier (ex. C:\Users\moi\secrets\smartcampus.env). Lancer Docker avec `docker compose --env-file C:\Users\moi\secrets\smartcampus.env up -d`.
 3. Tester : 8 conteneurs `healthy`, connexion, relevé, chat.
 4. `git init -b main`, vérifier qu'aucun .env n'est suivi, commit, push sur GitHub (privé).
@@ -17,7 +17,7 @@
 2. Jenkins : job `smartcampus-ci`, build avec FORCE_ALL, USE_SESSION_TOKEN coché. Captures : pipeline, Trivy, ECR.
 3. Budget : essayer `bash scripts/aws-budget.sh mon@email` (phase 6). Si AccessDenied : capture de l'erreur et du compteur de crédit du laboratoire.
 
-## D. Phases de Kiro
+## D. Avancement par phases
 Après chaque phase : relire les modifications, lancer les tests locaux, commit et push.
 
 ## E. Création du cluster (séance dédiée, 3 heures devant moi)
