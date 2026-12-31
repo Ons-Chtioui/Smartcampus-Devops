@@ -11,6 +11,6 @@ Récupérer l'URL de l'ALB :
   kubectl get ingress -n {{ .Release.Namespace }} {{ .Release.Name }}
 {{- end }}
 
-Accès local via port-forward :
-  kubectl port-forward -n {{ .Release.Namespace }} svc/{{ .Release.Name }} 8080:{{ .Values.service.port }}
+Accès local via port-forward (le Service écoute sur le port public {{ .Values.service.publicPort }}) :
+  kubectl port-forward -n {{ .Release.Namespace }} svc/{{ .Release.Name }} 8080:{{ .Values.service.publicPort }}
   Puis ouvrir : http://localhost:8080

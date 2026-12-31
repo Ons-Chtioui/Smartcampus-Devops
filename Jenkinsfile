@@ -59,6 +59,8 @@ pipeline {
         AWS_REGION   = 'us-east-1'
         ALL_SERVICES = 'discovery-service gateway-service auth-service scolarite-service notes-service agent-service frontend'
         TRIVY_IMAGE  = 'aquasec/trivy:0.76.2'
+        // Dépôt GitOps poussé par l'étape GitOps (source de vérité ArgoCD)
+        GITOPS_REPO_URL = 'https://github.com/Ons-Chtioui/Smartcampus-Devops.git'
     }
 
     stages {
@@ -159,7 +161,7 @@ pipeline {
                                 set -e
                                 export SERVICES="${TO_BUILD}"
                                 export IMAGE_TAG="${IMAGE_TAG}"
-                                export GIT_REMOTE="https://github.com/Ons-Chtioui/Smartcampus-Devops.git"
+                                export GIT_REMOTE="${GITOPS_REPO_URL}"
                                 export REGISTRY="$(aws sts get-caller-identity \
                                     --query Account --output text).dkr.ecr.${AWS_REGION}.amazonaws.com"
                                 bash scripts/gitops-update-tag.sh

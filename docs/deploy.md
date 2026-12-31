@@ -51,9 +51,11 @@ targets Prometheus vérifiées.
 
 ## 6. Exposition et recette
 
-1. Récupérer le DNS du NLB : `kubectl -n smartcampus get svc frontend`.
+1. Récupérer le DNS du NLB : `kubectl -n smartcampus get svc frontend` (le Service du chart porte l'annotation `aws-load-balancer-type: nlb`, port public 80).
 2. Recette HTTP : connexion (JWT), relevé de notes, chat (agent/Gemini),
    panne volontaire de scolarite-service (résilience notes-service).
+3. En local (Docker Desktop), l'équivalent de l'entrée publique est le
+   port-forward : `kubectl port-forward -n smartcampus svc/frontend 8080:80`.
 
 ## 7. Démonstrations TP (scaling / GitOps)
 

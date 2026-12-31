@@ -4,9 +4,10 @@ kind: Application
 metadata:
   name: scolarite-service
   namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
   labels:
     app.kubernetes.io/part-of: smartcampus
-    argocd.argoproj.io/sync-wave: "3"
   finalizers:
     - resources-finalizer.argocd.argoproj.io
 spec:
@@ -18,7 +19,7 @@ spec:
     helm:
       releaseName: scolarite-service
       valueFiles:
-        - helm/spring-service/values/scolarite-service.yaml
+        - values/scolarite-service.yaml
       # Image ECR : repository et tag sont mis à jour automatiquement par
       # l'étape GitOps du Jenkinsfile (helm/spring-service/values/<service>.yaml).
       # Le bloc parameters ci-dessous reste un repli manuel :

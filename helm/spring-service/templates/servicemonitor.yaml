@@ -1,18 +1,21 @@
-{{- if .Values.serviceMonitor.enabled }}
+{{- if and .Values.serviceMonitor.enabled (.Capabilities.APIVersions.Has "monitoring.coreos.com/v1") }}
 # ServiceMonitor Prometheus — activé par serviceMonitor.enabled: true
+# ET rendu uniquement si le cluster expose la CRD monitoring.coreos.com/v1
+# (Prometheus Operator / kube-prometheus-stack) ; sans CRD, le chart
+# s'installe quand même (utile sur Docker Desktop sans Prometheus).
+# Le ServiceMonitor vit dans le namespace de la release (smartcampus) :
+# Prometheus le découvre grâce aux sélecteurs vides de monitoring/values.yaml
+# (serviceMonitorSelectorNilUsesHelmValues: false + namespaceSelector vide).
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
   name: {{ include "spring-service.fullname" . }}
-  namespace: {{ .Values.serviceMonitor.namespace }}
+  namespace: {{ .Release.Namespace }}
   labels:
     {{- include "spring-service.labels" . | nindent 4 }}
-    # Le label release doit correspondre à celui du kube-prometheus-stack
+    # Le label release correspond à la release du kube-prometheus-stack
     release: kube-prometheus-stack
 spec:
-  namespaceSelector:
-    matchNames:
-      - {{ .Release.Namespace }}
   selector:
     matchLabels:
       {{- include "spring-service.selectorLabels" . | nindent 6 }}

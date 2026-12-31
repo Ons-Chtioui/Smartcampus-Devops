@@ -4,9 +4,10 @@ kind: Application
 metadata:
   name: discovery-service
   namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
   labels:
     app.kubernetes.io/part-of: smartcampus
-    argocd.argoproj.io/sync-wave: "2"
   finalizers:
     - resources-finalizer.argocd.argoproj.io
 spec:
@@ -20,7 +21,7 @@ spec:
       # s'appellent discovery-service, comme dans k8s/.
       releaseName: discovery-service
       valueFiles:
-        - helm/spring-service/values/discovery-service.yaml
+        - values/discovery-service.yaml
       # Image ECR : repository et tag sont mis à jour automatiquement par
       # l'étape GitOps du Jenkinsfile (helm/spring-service/values/<service>.yaml).
       # Le bloc parameters ci-dessous reste un repli manuel :

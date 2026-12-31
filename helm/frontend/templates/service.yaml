@@ -5,6 +5,14 @@ metadata:
   namespace: {{ .Release.Namespace }}
   labels:
     {{- include "frontend.labels" . | nindent 4 }}
+  annotations:
+    {{- if eq .Values.exposure.mode "loadbalancer" }}
+    # Sans cette annotation, EKS crée par défaut un Classic Load Balancer ;
+    # "nlb" demande un Network Load Balancer via le cloud provider intégré
+    # (sources : docs EKS "Route TCP and UDP traffic with Network Load
+    #  Balancers" + annotations du cloud provider AWS Kubernetes).
+    service.beta.kubernetes.io/aws-load-balancer-type: "nlb"
+    {{- end }}
 spec:
   {{- if eq .Values.exposure.mode "loadbalancer" }}
   type: LoadBalancer
@@ -16,5 +24,5 @@ spec:
     {{- include "frontend.selectorLabels" . | nindent 4 }}
   ports:
     - name: http
-      port: {{ .Values.service.port }}
+      port: {{ .Values.service.publicPort }}
       targetPort: http

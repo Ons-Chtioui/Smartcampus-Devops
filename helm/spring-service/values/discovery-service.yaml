@@ -20,4 +20,3 @@ extraEnvFromSecrets: []
 # ServiceMonitor Prometheus (phase 5) : scrape /actuator/prometheus
 serviceMonitor:
   enabled: true
-  namespace: monitoring

@@ -69,10 +69,7 @@ flowchart LR
 - **GitOps** : ArgoCD (installé dans `argocd`) lit `argocd/apps/` via la
   root Application et synchronise par vagues : config → postgres →
   discovery → services métier → gateway → frontend.
-- **Runtime** : seul le frontend est public (Service LoadBalancer → NLB,
-  HTTP uniquement, aucun domaine) ; gateway et services Spring sont en
-  ClusterIP ; PostgreSQL est un StatefulSet derrière un Service headless,
-  jamais exposé.
+- **Runtime** : seul le frontend est public ; son Service de type LoadBalancer porte l'annotation `service.beta.kubernetes.io/aws-load-balancer-type: "nlb"` — sans elle, EKS crée par défaut un Classic Load Balancer (source : documentation EKS, « Route TCP and UDP traffic with Network Load Balancers »). Gateway et services Spring sont en ClusterIP ; PostgreSQL est un StatefulSet derrière un Service headless, jamais exposé.
 - **Stockage** : PVC EBS gp3 (2 Gio) pour PostgreSQL, créé par le chart
   `helm/postgres` ; plan B emptyDir documenté.
 - **Monitoring** : Prometheus scrape `/actuator/prometheus` des six
@@ -86,7 +83,7 @@ flowchart LR
 
 | Composant | Port | Base PostgreSQL | Exposition |
 |---|---|---|---|
-| frontend (Nginx) | 8080 | — | LoadBalancer (NLB) |
+| frontend (Nginx) | 80 (Service) → 8080 (pod) | — | LoadBalancer NLB (annotation `aws-load-balancer-type: nlb`) |
 | gateway-service | 8887 | — | ClusterIP |
 | auth-service | 8085 | db_auth | ClusterIP |
 | scolarite-service | 8081 | db_scolarite | ClusterIP |
@@ -97,5 +94,5 @@ flowchart LR
 
 ## Références des versions
 
-- eksctl 0.195, Kubernetes 1.37 : `eks/README.md` (sources officielles citées).
+- eksctl : dernière version stable (à vérifier avec `eksctl version`, en s'assurant qu'elle accepte la version Kubernetes de `eks/cluster.yaml`) ; Kubernetes 1.37 : `eks/README.md` (source officielle citée).
 - kube-prometheus-stack 96.13.1 : `monitoring/README.md`.

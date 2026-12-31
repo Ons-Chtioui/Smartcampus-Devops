@@ -66,6 +66,5 @@ containerSecurityContext:
 # --- ServiceMonitor Prometheus (désactivé par défaut) ---
 serviceMonitor:
   enabled: false
-  namespace: monitoring   # namespace où Prometheus est installé
   interval: 30s
   path: /actuator/prometheus

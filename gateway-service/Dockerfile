@@ -22,7 +22,7 @@ RUN chown spring:spring app.jar
 USER 10001
 
 # La JVM utilise au plus 75 % de la mémoire du conteneur
-ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75.0"
+ENV JAVA_TOOL_OPTIONS="-Xms64m -Xmx320m -XX:MaxMetaspaceSize=160m -XX:TieredStopAtLevel=1 -XX:+UseSerialGC -Xss512k"
 
 EXPOSE 8887
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]

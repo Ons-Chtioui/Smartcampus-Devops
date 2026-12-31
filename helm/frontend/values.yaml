@@ -9,12 +9,16 @@ image:
 # --- Déploiement ---
 replicaCount: 1
 
-# --- Port Nginx ---
+# --- Ports ---
 service:
+  # Port du conteneur Nginx (cible nommée http)
   port: 8080
+  # Port exposé par le Service (et consommé par l'Ingress) : port public
+  publicPort: 80
 
 # --- Exposition publique ---
-# loadbalancer : Service de type LoadBalancer (AWS NLB par défaut sur EKS, sans annotation spéciale)
+# loadbalancer : Service de type LoadBalancer ; sans annotation EKS crée un
+#               Classic LB par défaut, le chart pose donc aws-load-balancer-type: nlb
 # ingress      : Ingress classe alb (AWS Load Balancer Controller requis)
 exposure:
   mode: loadbalancer   # valeurs possibles : loadbalancer | ingress

@@ -15,9 +15,10 @@ kind: Application
 metadata:
   name: smartcampus-config
   namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
   labels:
     app.kubernetes.io/part-of: smartcampus
-    argocd.argoproj.io/sync-wave: "0"
 spec:
   project: default
   source:

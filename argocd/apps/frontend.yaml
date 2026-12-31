@@ -9,9 +9,10 @@ kind: Application
 metadata:
   name: frontend
   namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "5"
   labels:
     app.kubernetes.io/part-of: smartcampus
-    argocd.argoproj.io/sync-wave: "5"
   finalizers:
     - resources-finalizer.argocd.argoproj.io
 spec:

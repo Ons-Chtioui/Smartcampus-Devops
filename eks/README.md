@@ -9,7 +9,7 @@ les commandes échouent).
 
 | Composant | Version | Source |
 |---|---|---|
-| eksctl | 0.195 | [github.com/eksctl-io/eksctl](https://github.com/eksctl-io/eksctl) |
+| eksctl | dernière version stable | [github.com/eksctl-io/eksctl](https://github.com/eksctl-io/eksctl) — vérifier avec `eksctl version` qu'elle accepte Kubernetes 1.37 |
 | Kubernetes (EKS) | 1.37 | [EKS Kubernetes versions](https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html), [annonce 1.37](https://aws.amazon.com/about-aws/whats-new/2026/10/amazon-eks-distro-kubernetes-version-1-37/) |
 | AWS Load Balancer Controller (option) | chart 3.8 / controller v3.8.0 | [releases kubernetes-sigs](https://github.com/kubernetes-sigs/aws-load-balancer-controller/releases), [doc EKS lbc-helm](https://docs.aws.amazon.com/eks/latest/userguide/lbc-helm.html) |
 | EBS CSI (addon) | version par défaut de l'addon | [cluster.yaml](cluster.yaml) |
@@ -25,6 +25,11 @@ aws sts get-caller-identity     # doit répondre avant de continuer
 # b. Remplacer l'identifiant de compte dans le fichier (phase 6 :
 #    scripts/set-account-id.sh fait la même chose pour tout le dépôt)
 sed -i "s/__ACCOUNT_ID__/<ACCOUNT_ID>/g" eks/cluster.yaml
+
+# b-bis. Vérifier l'outil : dernière version stable d'eksctl, et capacité à
+#        prendre en charge la version Kubernetes de cluster.yaml (dry-run)
+eksctl version
+eksctl create cluster -f eks/cluster.yaml --dry-run
 
 # c. Créer le cluster (rôle cluster LabRole + nœuds LabRole, sans OIDC)
 eksctl create cluster -f eks/cluster.yaml
@@ -62,16 +67,26 @@ provisionner (PVC `Pending`), deux causes possibles :
 ### Plan A (par défaut) : Service de type LoadBalancer
 
 `helm/frontend/values.yaml` porte `exposure.mode: loadbalancer` : le
-Service `frontend` est de type LoadBalancer et EKS provisionne un
-Network Load Balancer **sans aucun contrôleur à installer** (le
-provisionneur intégré s'appuie sur le rôle des nœuds). C'est la voie
-la plus sûre dans le laboratoire.
+Service `frontend` est de type LoadBalancer, écoute sur le port public 80
+et cible le port nommé `http` (8080 du conteneur Nginx). **Sans
+annotation, EKS crée par défaut un Classic Load Balancer** (source :
+documentation EKS, « Route TCP and UDP traffic with Network Load
+Balancers ») ; le template du chart pose donc l'annotation
+`service.beta.kubernetes.io/aws-load-balancer-type: "nlb"` — le cloud
+provider intégré crée alors un Network Load Balancer avec cibles
+instance, en s'appuyant sur le rôle des nœuds, **sans aucun contrôleur
+à installer**. C'est la voie la plus sûre dans le laboratoire.
 
 ```bash
 kubectl -n smartcampus get svc frontend \
   -o jsonpath='{.status.loadBalancer.ingress[0].hostname}'
 # http://<dns-du-nlb>  (HTTP uniquement : aucun domaine, aucun HTTPS)
 ```
+
+Sources : [EKS — Network Load Balancers](https://docs.aws.amazon.com/eks/latest/userguide/network-load-balancing.html)
+(défaut Classic, NLB via annotations) et [annotations du cloud provider
+AWS Kubernetes](https://cloud-provider-aws.sigs.k8s.io/service_controller/)
+(valeur `nlb` de `aws-load-balancer-type`).
 
 ### Plan B (optionnel, après validation du plan A) : Ingress ALB
 

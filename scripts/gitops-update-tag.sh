@@ -60,7 +60,9 @@ git commit -m "ci(gitops): deploiement des images ${IMAGE_TAG}
 Services : ${SERVICES}
 Commit applicatif : automatiquement reference par le tag."
 
-# 3. Push sur la branche, authentifié par le token (jamais affiché)
+# 3. Récupérer d'éventuels commits distants avant de pousser (rebase),
+#    puis pousser sur la branche, authentifié par le token (jamais affiché)
 PUSH_URL=$(printf '%s' "$GIT_REMOTE" | sed "s|https://github.com|https://x-access-token:${GIT_TOKEN}@github.com|")
+git pull --rebase "${PUSH_URL}" "${GIT_BRANCH}"
 git push "${PUSH_URL}" "HEAD:${GIT_BRANCH}"
 echo "gitops: commit poussé, ArgoCD synchronisera les Applications."

@@ -5,8 +5,11 @@
 #   sed -i "s/__ACCOUNT_ID__/<TON_ACCOUNT_ID>/g" eks/cluster.yaml   (ou scripts/set-account-id.sh, phase 6)
 #   eksctl create cluster -f eks/cluster.yaml
 #
-# Versions retenues (sources officielles, vérifiées le 2026-12-30) :
-#   - eksctl 0.195        : https://github.com/eksctl-io/eksctl
+# Versions retenues (vérifiées le 2026-12-30) :
+#   - eksctl : garder la DERNIÈRE VERSION STABLE ; vérifier avec
+#     `eksctl version` qu'elle accepte la version Kubernetes ci-dessous,
+#     puis valider la configuration par
+#     `eksctl create cluster -f eks/cluster.yaml --dry-run`.
 #   - Kubernetes 1.37     : https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html
 #     (1.37 disponible sur EKS : https://aws.amazon.com/about-aws/whats-new/2026/10/amazon-eks-distro-kubernetes-version-1-37/)
 #

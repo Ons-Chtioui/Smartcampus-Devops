@@ -10,7 +10,7 @@ limites mémoire cumulées ≈ 5,5 Gio, plus la pile monitoring).
 |---|---|---|
 | EC2 t3.large × 2 | 0,0832 $/h | 0,1664 $/h |
 | Control plane EKS (support standard) | 0,10 $/cluster-h | 0,10 $/h |
-| NLB du frontend | 0,0225 $/h (+ 0,006 $/NLCU-h) | ≈ 0,03 $/h |
+| NLB du frontend (annotation `aws-load-balancer-type: nlb` — sinon Classic LB par défaut) | 0,0225 $/h (+ 0,006 $/NLCU-h) | ≈ 0,03 $/h |
 | EBS gp3 : PVC postgres 2 Gio + disques nœuds 2×20 Gio | 0,08 $/Go-mois | ≈ 0,005 $/h |
 | NAT Gateway (VPC eksctl) | ≈ 0,045 $/h + données | ≈ 0,05 $/h |
 | **Total indicatif** | | **≈ 0,35 $/h** |
