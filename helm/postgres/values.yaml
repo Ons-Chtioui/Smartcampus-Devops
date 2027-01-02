@@ -15,7 +15,7 @@ secretKey: DB_PASSWORD
 persistence:
   # true  → volumeClaimTemplate gp3 (EBS sur EKS, hostPath sur Docker Desktop)
   # false → emptyDir (plan B : données perdues au redémarrage du pod)
-  enabled: true
+  enabled: false
   size: 2Gi
   storageClass: ""   # vide = StorageClass par défaut du cluster ; mettre "gp3" sur EKS
 
