@@ -3,7 +3,7 @@
 # --- Image ---
 image:
   repository: 144454529761.dkr.ecr.us-east-1.amazonaws.com/smartcampus/frontend
-  tag: "latest"
+  tag: "1-afb348f"
   pullPolicy: IfNotPresent
 
 # --- Déploiement ---
