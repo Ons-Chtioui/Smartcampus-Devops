@@ -2,8 +2,8 @@
 # Pas de base PostgreSQL  |  Secrets : JWT_SECRET, GEMINI_API_KEY
 # Ressources plus élevées : Spring AI + modèle Gemini (charge mémoire)
 image:
-  repository: smartcampus/agent-service
-  tag: "local"
+  repository: 144454529761.dkr.ecr.us-east-1.amazonaws.com/smartcampus/agent-service
+  tag: "latest"
 
 service:
   port: 8084

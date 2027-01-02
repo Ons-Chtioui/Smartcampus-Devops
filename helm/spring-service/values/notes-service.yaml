@@ -1,8 +1,8 @@
 # Valeurs spécifiques à notes-service
 # Base : db_notes  |  Secrets : DB_PASSWORD, JWT_SECRET
 image:
-  repository: smartcampus/notes-service
-  tag: "local"
+  repository: 144454529761.dkr.ecr.us-east-1.amazonaws.com/smartcampus/notes-service
+  tag: "latest"
 
 service:
   port: 8083

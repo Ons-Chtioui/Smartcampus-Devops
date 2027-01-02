@@ -1,8 +1,8 @@
 # Valeurs spécifiques à discovery-service
 # Pas de base PostgreSQL, pas de secrets applicatifs
 image:
-  repository: smartcampus/discovery-service
-  tag: "local"
+  repository: 144454529761.dkr.ecr.us-east-1.amazonaws.com/smartcampus/discovery-service
+  tag: "latest"
 
 service:
   port: 8761

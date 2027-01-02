@@ -2,8 +2,8 @@
 # Pas de base PostgreSQL, pas de secrets applicatifs
 # Spring Cloud Gateway WebFlux — routage dynamique via Eureka
 image:
-  repository: smartcampus/gateway-service
-  tag: "local"
+  repository: 144454529761.dkr.ecr.us-east-1.amazonaws.com/smartcampus/gateway-service
+  tag: "latest"
 
 service:
   port: 8887
